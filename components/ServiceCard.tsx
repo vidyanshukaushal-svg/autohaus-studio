@@ -2,19 +2,10 @@
 
 import Image from "next/image";
 import Link from "next/link";
-
-export interface ServiceItem {
-  id: string;
-  number: string;
-  title: string;
-  description: string;
-  image: string;
-  imageAlt: string;
-  href: string;
-}
+import type { ServiceConfigItem } from "@/lib/studioConfig";
 
 interface ServiceCardProps {
-  service: ServiceItem;
+  service: ServiceConfigItem;
 }
 
 export function ServiceCard({ service }: ServiceCardProps) {
@@ -32,24 +23,64 @@ export function ServiceCard({ service }: ServiceCardProps) {
 
       <div className="flex flex-1 flex-col justify-between p-7 sm:p-9">
         <div>
-          <span className="font-mono text-xs tracking-[0.2em] text-[#6E6E73]">
-            {service.number}
-          </span>
-          <h3 className="mt-3 text-2xl font-semibold tracking-tight text-[#1D1D1F] sm:text-[26px]">
-            {service.title}
-          </h3>
+          <div className="flex items-center justify-between gap-4">
+            <span className="font-mono text-xs tracking-[0.2em] text-[#6E6E73]">
+              {service.number}
+            </span>
+            <span className="font-mono text-xs text-[#6E6E73]">
+              Est. {service.duration}
+            </span>
+          </div>
+
+          <div className="mt-3 flex flex-wrap items-baseline justify-between gap-2">
+            <h3 className="text-2xl font-semibold tracking-tight text-[#1D1D1F] sm:text-[26px]">
+              {service.title}
+            </h3>
+            <span className="text-sm font-semibold tracking-tight text-[#1D1D1F]">
+              {service.priceLabel}
+            </span>
+          </div>
+
           <p className="mt-3 text-base leading-relaxed text-[#6E6E73]">
             {service.description}
           </p>
+
+          <ul
+            aria-label={`${service.title} inclusions`}
+            className="mt-5 space-y-2 border-t border-black/[0.06] pt-5"
+          >
+            {service.inclusions.map((item) => (
+              <li
+                key={item}
+                className="flex items-start gap-2.5 text-sm text-[#1D1D1F]/80"
+              >
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={1.5}
+                  className="mt-0.5 h-4 w-4 shrink-0 text-[#6E6E73]"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M3.5 8.5l3 3 6-7"
+                  />
+                </svg>
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
         </div>
 
-        <div className="mt-8">
+        <div className="mt-8 flex items-center justify-between gap-4">
           <Link
-            href={service.href}
+            href="#book"
             onClick={() => {
               window.dispatchEvent(
                 new CustomEvent("autohaus:select-service", {
-                  detail: service.title,
+                  detail: service.bookingOption,
                 })
               );
             }}
@@ -72,6 +103,9 @@ export function ServiceCard({ service }: ServiceCardProps) {
               />
             </svg>
           </Link>
+          <span className="text-[11px] text-[#6E6E73]">
+            Demo starting rate
+          </span>
         </div>
       </div>
     </article>

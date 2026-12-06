@@ -1,21 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { buildStudioWhatsAppUrl } from "@/lib/studioConfig";
-
-const SERVICE_OPTIONS = [
-  "Paint Protection Film (PPF)",
-  "Ceramic Coating",
-  "Premium Detailing",
-  "Bespoke Modifications",
-] as const;
+import { STUDIO_CONFIG, buildStudioWhatsAppUrl } from "@/lib/studioConfig";
 
 interface FormValues {
   fullName: string;
   phone: string;
   vehicle: string;
+  vehicleYear: string;
   service: string;
   preferredDate: string;
+  preferredTime: string;
   notes: string;
 }
 
@@ -25,8 +20,10 @@ const INITIAL_VALUES: FormValues = {
   fullName: "",
   phone: "",
   vehicle: "",
+  vehicleYear: "",
   service: "",
   preferredDate: "",
+  preferredTime: "",
   notes: "",
 };
 
@@ -45,7 +42,7 @@ function isValidPhoneNumber(value: string): boolean {
 
 function buildWhatsAppUrl(values: Partial<FormValues>): string {
   const lines = [
-    "Hello AUTOHAUS STUDIO, I would like to book an appointment / enquire about a service.",
+    `Hello ${STUDIO_CONFIG.brandName}, I would like to book an appointment / enquire about a service.`,
   ];
 
   if (values.fullName?.trim()) {
@@ -55,13 +52,19 @@ function buildWhatsAppUrl(values: Partial<FormValues>): string {
     lines.push(`Phone: ${values.phone.trim()}`);
   }
   if (values.vehicle?.trim()) {
-    lines.push(`Vehicle: ${values.vehicle.trim()}`);
+    const yearSuffix = values.vehicleYear?.trim()
+      ? ` (${values.vehicleYear.trim()})`
+      : "";
+    lines.push(`Vehicle: ${values.vehicle.trim()}${yearSuffix}`);
   }
   if (values.service?.trim()) {
     lines.push(`Service: ${values.service.trim()}`);
   }
   if (values.preferredDate?.trim()) {
     lines.push(`Preferred Date: ${values.preferredDate.trim()}`);
+  }
+  if (values.preferredTime?.trim()) {
+    lines.push(`Preferred Time: ${values.preferredTime.trim()}`);
   }
   if (values.notes?.trim()) {
     lines.push(`Additional Requirements: ${values.notes.trim()}`);
@@ -71,6 +74,7 @@ function buildWhatsAppUrl(values: Partial<FormValues>): string {
 }
 
 export function BookingSection() {
+  const { booking } = STUDIO_CONFIG;
   const [values, setValues] = useState<FormValues>(INITIAL_VALUES);
   const [errors, setErrors] = useState<FormErrors>({});
   const [submittedEnquiry, setSubmittedEnquiry] = useState<{
@@ -84,6 +88,7 @@ export function BookingSection() {
   const vehicleRef = useRef<HTMLInputElement>(null);
   const serviceRef = useRef<HTMLSelectElement>(null);
   const dateRef = useRef<HTMLInputElement>(null);
+  const timeRef = useRef<HTMLSelectElement>(null);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -94,7 +99,7 @@ export function BookingSection() {
       const chosenService = customEvent.detail;
       if (
         typeof chosenService === "string" &&
-        (SERVICE_OPTIONS as readonly string[]).includes(chosenService)
+        (booking.serviceOptions as readonly string[]).includes(chosenService)
       ) {
         setSubmittedEnquiry(null);
         setValues((prev) => ({ ...prev, service: chosenService }));
@@ -109,14 +114,14 @@ export function BookingSection() {
 
     window.addEventListener("autohaus:select-service", handleSelectService);
     return () => {
-      window.removeEventListener("autohaus:select-service", handleSelectService);
+      window.removeEventListener(
+        "autohaus:select-service",
+        handleSelectService
+      );
     };
-  }, []);
+  }, [booking.serviceOptions]);
 
-  function handleChange(
-    field: keyof FormValues,
-    value: string
-  ) {
+  function handleChange(field: keyof FormValues, value: string) {
     setValues((prev) => ({ ...prev, [field]: value }));
     if (errors[field]) {
       setErrors((prev) => {
@@ -156,6 +161,10 @@ export function BookingSection() {
         "Please select today or a future appointment date.";
     }
 
+    if (!formValues.preferredTime.trim()) {
+      nextErrors.preferredTime = "Please select a preferred appointment time.";
+    }
+
     return nextErrors;
   }
 
@@ -170,6 +179,8 @@ export function BookingSection() {
       serviceRef.current?.focus();
     } else if (validationErrors.preferredDate) {
       dateRef.current?.focus();
+    } else if (validationErrors.preferredTime) {
+      timeRef.current?.focus();
     }
   }
 
@@ -211,16 +222,16 @@ export function BookingSection() {
       <div className="mx-auto max-w-4xl">
         <div className="max-w-2xl">
           <p className="text-xs font-medium uppercase tracking-[0.24em] text-[#6E6E73]">
-            Book Your Experience
+            {booking.eyebrow}
           </p>
           <h2
             id="booking-heading"
             className="mt-4 text-3xl font-semibold tracking-tight leading-[1.08] text-[#1D1D1F] sm:text-5xl lg:text-[54px]"
           >
-            Your Vehicle Deserves Better.
+            {booking.heading}
           </h2>
           <p className="mt-5 text-base leading-relaxed text-[#6E6E73] sm:text-lg">
-            Tell us about your vehicle. We&apos;ll take care of the details.
+            {booking.subheadline}
           </p>
         </div>
 
@@ -282,6 +293,9 @@ export function BookingSection() {
                   </dt>
                   <dd className="mt-1 font-medium text-[#1D1D1F]">
                     {submittedEnquiry.values.vehicle}
+                    {submittedEnquiry.values.vehicleYear.trim()
+                      ? ` (${submittedEnquiry.values.vehicleYear.trim()})`
+                      : ""}
                   </dd>
                 </div>
                 <div>
@@ -298,6 +312,14 @@ export function BookingSection() {
                   </dt>
                   <dd className="mt-1 font-medium text-[#1D1D1F]">
                     {submittedEnquiry.values.preferredDate}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs uppercase tracking-[0.16em] text-[#6E6E73]">
+                    Preferred Time
+                  </dt>
+                  <dd className="mt-1 font-medium text-[#1D1D1F]">
+                    {submittedEnquiry.values.preferredTime}
                   </dd>
                 </div>
                 {submittedEnquiry.values.notes.trim() && (
@@ -452,8 +474,34 @@ export function BookingSection() {
                   )}
                 </div>
 
-                {/* Service Required */}
+                {/* Vehicle Year */}
                 <div>
+                  <label
+                    htmlFor="booking-vehicle-year"
+                    className="block text-sm font-medium text-[#1D1D1F]"
+                  >
+                    Model year{" "}
+                    <span className="font-normal text-[#6E6E73]">
+                      (Optional)
+                    </span>
+                  </label>
+                  <input
+                    id="booking-vehicle-year"
+                    name="vehicleYear"
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={4}
+                    value={values.vehicleYear}
+                    onChange={(e) =>
+                      handleChange("vehicleYear", e.target.value)
+                    }
+                    placeholder="2025"
+                    className={`${inputBaseClass} border-black/[0.12] hover:border-black/[0.25]`}
+                  />
+                </div>
+
+                {/* Service Required */}
+                <div className="sm:col-span-2">
                   <label
                     htmlFor="booking-service"
                     className="block text-sm font-medium text-[#1D1D1F]"
@@ -478,8 +526,8 @@ export function BookingSection() {
                         : "border-black/[0.12] hover:border-black/[0.25]"
                     }`}
                   >
-                    <option value="">Select a service</option>
-                    {SERVICE_OPTIONS.map((option) => (
+                    <option value="">Select a service or Custom Quote</option>
+                    {booking.serviceOptions.map((option) => (
                       <option key={option} value={option}>
                         {option}
                       </option>
@@ -497,7 +545,7 @@ export function BookingSection() {
                 </div>
 
                 {/* Preferred Appointment Date */}
-                <div className="sm:col-span-2">
+                <div>
                   <label
                     htmlFor="booking-date"
                     className="block text-sm font-medium text-[#1D1D1F]"
@@ -537,6 +585,52 @@ export function BookingSection() {
                   )}
                 </div>
 
+                {/* Preferred Appointment Time */}
+                <div>
+                  <label
+                    htmlFor="booking-time"
+                    className="block text-sm font-medium text-[#1D1D1F]"
+                  >
+                    Preferred appointment time <span aria-hidden="true">*</span>
+                  </label>
+                  <select
+                    ref={timeRef}
+                    id="booking-time"
+                    name="preferredTime"
+                    required
+                    aria-required="true"
+                    aria-invalid={Boolean(errors.preferredTime)}
+                    aria-describedby={
+                      errors.preferredTime ? "booking-time-error" : undefined
+                    }
+                    value={values.preferredTime}
+                    onChange={(e) =>
+                      handleChange("preferredTime", e.target.value)
+                    }
+                    className={`${inputBaseClass} ${
+                      errors.preferredTime
+                        ? "border-red-600"
+                        : "border-black/[0.12] hover:border-black/[0.25]"
+                    }`}
+                  >
+                    <option value="">Select a time slot</option>
+                    {booking.timeSlots.map((slot) => (
+                      <option key={slot} value={slot}>
+                        {slot}
+                      </option>
+                    ))}
+                  </select>
+                  {errors.preferredTime && (
+                    <p
+                      id="booking-time-error"
+                      role="alert"
+                      className="mt-1.5 text-xs text-red-600"
+                    >
+                      {errors.preferredTime}
+                    </p>
+                  )}
+                </div>
+
                 {/* Additional Requirements */}
                 <div className="sm:col-span-2">
                   <label
@@ -554,7 +648,7 @@ export function BookingSection() {
                     rows={4}
                     value={values.notes}
                     onChange={(e) => handleChange("notes", e.target.value)}
-                    placeholder="Share paint condition, matte/gloss finish preference, wheel or aero goals, or any timing notes."
+                    placeholder="Share paint condition, matte/gloss finish preference, wheel or aero goals, or custom quote details."
                     className={`${inputBaseClass} resize-y border-black/[0.12] hover:border-black/[0.25]`}
                   />
                 </div>

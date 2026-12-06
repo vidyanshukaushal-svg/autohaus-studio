@@ -1,48 +1,38 @@
 import Image from "next/image";
-
-export type WorkCategory =
-  | "Detailing"
-  | "PPF"
-  | "Ceramic Coating"
-  | "Modifications";
-
-export interface WorkProject {
-  id: string;
-  title: string;
-  vehicle: string;
-  category: WorkCategory;
-  description: string;
-  image: string;
-  imageAlt: string;
-  featured?: boolean;
-}
+import type { WorkProjectItem } from "@/lib/studioConfig";
 
 interface WorkCardProps {
-  project: WorkProject;
-  layoutSpan?: "full" | "wide" | "compact";
+  project: WorkProjectItem;
+  layoutSpan?: "full" | "half" | "wide" | "compact";
 }
 
 export function WorkCard({ project, layoutSpan = "compact" }: WorkCardProps) {
   const spanClass =
     layoutSpan === "full"
       ? "lg:col-span-12"
-      : layoutSpan === "wide"
-        ? "lg:col-span-7"
-        : "lg:col-span-5";
+      : layoutSpan === "half"
+        ? "lg:col-span-6"
+        : layoutSpan === "wide"
+          ? "lg:col-span-7"
+          : "lg:col-span-5";
 
   const aspectClass =
     layoutSpan === "full"
       ? "aspect-[16/10] lg:aspect-[21/9]"
-      : layoutSpan === "wide"
-        ? "aspect-[16/10] lg:aspect-[16/9]"
-        : "aspect-[16/10] lg:aspect-[4/3]";
+      : layoutSpan === "half"
+        ? "aspect-[16/10]"
+        : layoutSpan === "wide"
+          ? "aspect-[16/10] lg:aspect-[16/9]"
+          : "aspect-[16/10] lg:aspect-[4/3]";
 
   const sizesAttr =
     layoutSpan === "full"
       ? "(max-width: 1024px) 100vw, 1152px"
-      : layoutSpan === "wide"
-        ? "(max-width: 1024px) 100vw, 58vw"
-        : "(max-width: 1024px) 100vw, 42vw";
+      : layoutSpan === "half"
+        ? "(max-width: 1024px) 100vw, 50vw"
+        : layoutSpan === "wide"
+          ? "(max-width: 1024px) 100vw, 58vw"
+          : "(max-width: 1024px) 100vw, 42vw";
 
   return (
     <figure
@@ -60,9 +50,9 @@ export function WorkCard({ project, layoutSpan = "compact" }: WorkCardProps) {
 
       <figcaption className="flex flex-1 flex-col justify-between p-6 sm:p-8">
         <div>
-          <div className="flex items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs font-medium uppercase tracking-[0.2em] text-[#6E6E73]">
-              {project.category}
+              {project.category} · Concept
             </span>
             <span className="font-mono text-xs text-[#6E6E73]">
               {project.vehicle}

@@ -2,13 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-
-const NAV_LINKS = [
-  { label: "Home", href: "#home" },
-  { label: "Services", href: "#services" },
-  { label: "Our Work", href: "#our-work" },
-  { label: "About", href: "#about" },
-] as const;
+import { STUDIO_CONFIG } from "@/lib/studioConfig";
 
 export function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -38,18 +32,18 @@ export function Navbar() {
       >
         <Link
           href="#home"
-          className="text-xs font-semibold tracking-[0.22em] text-[#1D1D1F] transition-opacity duration-200 hover:opacity-70 sm:text-sm"
+          className="shrink-0 text-xs font-semibold tracking-[0.22em] text-[#1D1D1F] transition-opacity duration-200 hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1D1D1F] sm:text-sm"
         >
-          AUTOHAUS STUDIO
+          {STUDIO_CONFIG.brandName}
         </Link>
 
         {/* Desktop navigation */}
-        <ul className="hidden items-center gap-9 md:flex">
-          {NAV_LINKS.map((item) => (
+        <ul className="hidden items-center gap-6 md:flex lg:gap-8">
+          {STUDIO_CONFIG.navLinks.map((item) => (
             <li key={item.label}>
               <Link
                 href={item.href}
-                className="text-sm font-normal tracking-tight text-[#1D1D1F]/70 transition-colors duration-200 hover:text-[#1D1D1F]"
+                className="text-sm font-normal tracking-tight text-[#1D1D1F]/70 transition-colors duration-200 hover:text-[#1D1D1F] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1D1D1F]"
               >
                 {item.label}
               </Link>
@@ -64,8 +58,10 @@ export function Navbar() {
           onClick={() => setMobileMenuOpen((prev) => !prev)}
           aria-expanded={mobileMenuOpen}
           aria-controls="mobile-navigation"
-          aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-full text-[#1D1D1F] transition-colors duration-200 hover:bg-black/[0.05] md:hidden"
+          aria-label={
+            mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"
+          }
+          className="inline-flex h-10 w-10 items-center justify-center rounded-full text-[#1D1D1F] transition-colors duration-200 hover:bg-black/[0.05] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D1D1F] md:hidden"
         >
           <svg
             aria-hidden="true"
@@ -99,7 +95,7 @@ export function Navbar() {
           className="border-t border-black/[0.08] bg-[#F5F5F7] px-6 py-4 md:hidden"
         >
           <ul className="flex flex-col gap-3">
-            {NAV_LINKS.map((item) => (
+            {STUDIO_CONFIG.navLinks.map((item) => (
               <li key={item.label}>
                 <Link
                   href={item.href}

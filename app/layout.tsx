@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { STUDIO_CONFIG } from "@/lib/studioConfig";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -14,32 +15,29 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL ?? "https://autohaus-studio.example"
+    process.env.NEXT_PUBLIC_SITE_URL ?? STUDIO_CONFIG.seo.siteUrlFallback
   ),
-  title: "AUTOHAUS STUDIO — Automotive Detailing & Modification",
-  description:
-    "Bespoke automotive detailing, paint correction, ceramic protection, and precision customization.",
+  title: STUDIO_CONFIG.seo.title,
+  description: STUDIO_CONFIG.seo.description,
   openGraph: {
-    title: "AUTOHAUS STUDIO — Automotive Detailing & Modification",
-    description:
-      "Bespoke automotive detailing, paint correction, ceramic protection, and precision customization.",
+    title: STUDIO_CONFIG.seo.title,
+    description: STUDIO_CONFIG.seo.description,
     type: "website",
-    siteName: "AUTOHAUS STUDIO",
+    siteName: STUDIO_CONFIG.brandName,
     images: [
       {
-        url: "/images/hero-car.jpg",
+        url: STUDIO_CONFIG.seo.ogImage,
         width: 1200,
         height: 675,
-        alt: "AUTOHAUS STUDIO minimalist automotive detailing studio",
+        alt: STUDIO_CONFIG.seo.ogImageAlt,
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "AUTOHAUS STUDIO — Automotive Detailing & Modification",
-    description:
-      "Bespoke automotive detailing, paint correction, ceramic protection, and precision customization.",
-    images: ["/images/hero-car.jpg"],
+    title: STUDIO_CONFIG.seo.title,
+    description: STUDIO_CONFIG.seo.description,
+    images: [STUDIO_CONFIG.seo.ogImage],
   },
 };
 

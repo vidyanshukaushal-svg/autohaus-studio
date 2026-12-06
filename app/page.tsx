@@ -1,9 +1,11 @@
 import { Navbar } from "@/components/Navbar";
 import { Hero } from "@/components/Hero";
 import { ServicesSection } from "@/components/ServicesSection";
+import { PricingSection } from "@/components/PricingSection";
 import { OurWorkSection } from "@/components/OurWorkSection";
 import { AboutSection } from "@/components/AboutSection";
 import { WhyChooseUsSection } from "@/components/WhyChooseUsSection";
+import { LocationSection } from "@/components/LocationSection";
 import { BookingSection } from "@/components/BookingSection";
 import { Footer } from "@/components/Footer";
 
@@ -20,9 +22,11 @@ export default function Home() {
       <main id="main-content" className="flex-1">
         <Hero />
         <ServicesSection />
+        <PricingSection />
         <OurWorkSection />
         <AboutSection />
         <WhyChooseUsSection />
+        <LocationSection />
         <BookingSection />
       </main>
       <Footer />

@@ -2,25 +2,12 @@ import Link from "next/link";
 import { STUDIO_CONFIG, buildStudioWhatsAppUrl } from "@/lib/studioConfig";
 
 const WHATSAPP_URL = buildStudioWhatsAppUrl(
-  "Hello AUTOHAUS STUDIO, I would like to enquire about your services."
+  `Hello ${STUDIO_CONFIG.brandName}, I would like to enquire about your services.`
 );
 
-const NAVIGATION_LINKS = [
-  { label: "Home", href: "#home" },
-  { label: "Services", href: "#services" },
-  { label: "Our Work", href: "#our-work" },
-  { label: "About", href: "#about" },
-  { label: "Book Experience", href: "#book" },
-] as const;
-
-const SERVICE_LINKS = [
-  { label: "Paint Protection Film (PPF)", href: "#services" },
-  { label: "Ceramic Coating", href: "#services" },
-  { label: "Premium Detailing", href: "#services" },
-  { label: "Bespoke Modifications", href: "#services" },
-] as const;
-
 export function Footer() {
+  const { contact } = STUDIO_CONFIG;
+
   return (
     <footer className="border-t border-black/[0.08] bg-[#F5F5F7] px-6 pt-16 pb-12 text-[#1D1D1F] sm:px-10 sm:pt-20">
       <h2 className="sr-only">Footer</h2>
@@ -32,15 +19,14 @@ export function Footer() {
               href="#home"
               className="text-xs font-semibold tracking-[0.22em] text-[#1D1D1F] transition-opacity duration-200 hover:opacity-70 sm:text-sm"
             >
-              AUTOHAUS STUDIO
+              {STUDIO_CONFIG.brandName}
             </Link>
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-[#6E6E73]">
-              A minimalist automotive detailing, protection, and bespoke
-              modification studio dedicated to enduring craftsmanship.
+              {STUDIO_CONFIG.footer.description}
             </p>
             <div className="mt-6 flex items-center gap-3">
               <a
-                href={STUDIO_CONFIG.instagramUrl}
+                href={contact.instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex h-10 items-center justify-center rounded-full border border-black/[0.12] bg-white px-4 text-xs font-medium text-[#1D1D1F] transition-colors duration-200 hover:border-[#1D1D1F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D1D1F]"
@@ -64,7 +50,7 @@ export function Footer() {
               Navigation
             </h3>
             <ul className="mt-4 space-y-2.5">
-              {NAVIGATION_LINKS.map((item) => (
+              {STUDIO_CONFIG.navLinks.map((item) => (
                 <li key={item.label}>
                   <Link
                     href={item.href}
@@ -74,6 +60,14 @@ export function Footer() {
                   </Link>
                 </li>
               ))}
+              <li>
+                <Link
+                  href="#book"
+                  className="text-sm text-[#1D1D1F]/80 transition-colors duration-200 hover:text-[#1D1D1F]"
+                >
+                  Book Experience
+                </Link>
+              </li>
             </ul>
           </div>
 
@@ -83,13 +77,13 @@ export function Footer() {
               Services
             </h3>
             <ul className="mt-4 space-y-2.5">
-              {SERVICE_LINKS.map((item) => (
-                <li key={item.label}>
+              {STUDIO_CONFIG.services.map((service) => (
+                <li key={service.id}>
                   <Link
-                    href={item.href}
+                    href="#services"
                     className="text-sm text-[#1D1D1F]/80 transition-colors duration-200 hover:text-[#1D1D1F]"
                   >
-                    {item.label}
+                    {service.title}
                   </Link>
                 </li>
               ))}
@@ -102,31 +96,35 @@ export function Footer() {
               Studio Contact
             </h3>
             <address className="mt-4 space-y-2.5 not-italic text-sm text-[#6E6E73]">
-              <p className="text-[#1D1D1F]">{STUDIO_CONFIG.addressLine}</p>
+              <p className="text-[#1D1D1F]">{contact.addressLine}</p>
+              <p>{contact.cityRegion}</p>
               <p>
                 <a
-                  href={STUDIO_CONFIG.phoneHref}
+                  href={contact.phoneHref}
                   className="text-[#1D1D1F]/80 transition-colors duration-200 hover:text-[#1D1D1F]"
                 >
-                  {STUDIO_CONFIG.phoneDisplay}
+                  {contact.phoneDisplay}
                 </a>
               </p>
               <p>
                 <a
-                  href={`mailto:${STUDIO_CONFIG.email}`}
+                  href={`mailto:${contact.email}`}
                   className="text-[#1D1D1F]/80 transition-colors duration-200 hover:text-[#1D1D1F]"
                 >
-                  {STUDIO_CONFIG.email}
+                  {contact.email}
                 </a>
               </p>
-              <p>{STUDIO_CONFIG.hours}</p>
+              <p>{contact.hoursSummary}</p>
             </address>
           </div>
         </div>
 
         {/* Bottom Bar */}
         <div className="mt-14 flex flex-col items-start justify-between gap-4 border-t border-black/[0.08] pt-8 text-xs text-[#6E6E73] sm:flex-row sm:items-center">
-          <p>&copy; 2026 AUTOHAUS STUDIO. All rights reserved.</p>
+          <p>
+            &copy; {STUDIO_CONFIG.copyrightYear} {STUDIO_CONFIG.brandName}. All
+            rights reserved.
+          </p>
           <Link
             href="#home"
             className="inline-flex items-center gap-1.5 font-medium text-[#1D1D1F]/80 transition-colors duration-200 hover:text-[#1D1D1F]"
